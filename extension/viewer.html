@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Phiếu gây mê hồi sức - Bản đồ sinh hiệu</title>
+<style>
+  body{font-family:"Times New Roman",serif;margin:0;background:#eee;color:#000}
+  #bar{background:#fff;padding:10px 14px;border-bottom:1px solid #ccc;font:13px sans-serif;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  #bar label{display:flex;gap:4px;align-items:center}
+  #bar input[type=number],#bar input[type=time],#bar select{width:70px}
+  button{padding:6px 12px;cursor:pointer}
+  #main{display:flex;gap:12px;padding:12px;align-items:flex-start}
+  #editor{background:#fff;padding:8px;font:12px sans-serif;max-height:90vh;overflow:auto}
+  #editor input{width:46px}
+  #page{background:#fff;width:730px;padding:16px;box-shadow:0 0 6px #999}
+  #hdr{white-space:pre-wrap;font-size:12px;line-height:1.35;margin-bottom:6px}
+  h2{text-align:center;margin:6px 0;font-size:18px}
+  table.low{border-collapse:collapse;table-layout:fixed;width:710px;font-size:10px}
+  table.low td{border:1px solid #000;height:18px;text-align:center;overflow:hidden;padding:0}
+  table.low td.l{text-align:left;padding-left:3px}
+  #msg{font:12px sans-serif;color:#a00}
+  @media print{
+    @page{size:A4 portrait;margin:8mm}
+    body{background:#fff} #bar,#editor,#msg{display:none} #main{padding:0} #page{box-shadow:none;padding:0;width:auto}
+  }
+</style>
+</head>
+<body>
+<div id="bar">
+  <button id="print">In phiếu</button>
+  <label>Giờ bắt đầu <input type="time" id="start" value="08:00"></label>
+  <label>Bước (phút) <input type="number" id="step" value="10" min="1"></label>
+  <label>Bắt đầu mê (x) <select id="mAnes"></select></label>
+  <label>Bắt đầu mổ (⊙) <select id="mSurg"></select></label>
+  <label>Kết thúc mổ (⊙) <select id="mSurgEnd"></select></label>
+  <label>Kết thúc mê (x) <select id="mAnesEnd"></select></label>
+  <label>Nhập PDF từ HIS <input type="file" id="pdf" accept="application/pdf"></label>
+  <span id="msg"></span>
+</div>
+<div id="main">
+  <div id="editor"></div>
+  <div id="page">
+    <div id="hdr"></div>
+    <h2>BẢN ĐỒ SINH HIỆU (PHIẾU GÂY MÊ HỒI SỨC)</h2>
+    <svg id="chart" width="710" height="300"></svg>
+    <table class="low" id="low"></table>
+  </div>
+</div>
+<script src="viewer.js"></script>
+</body>
+</html>

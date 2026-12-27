@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "GMHS - Ve ban do sinh hieu",
+  "version": "0.1.0",
+  "description": "Them nut ve bieu do Mach/HA tren Phieu gay me hoi suc cua HIS va mo trang in chuan.",
+  "permissions": ["storage"],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    {
+      "matches": ["https://ngt.his.medicalsaigon.com/*"],
+      "js": ["content.js"],
+      "all_frames": true,
+      "run_at": "document_idle"
+    }
+  ]
+}
