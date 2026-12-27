@@ -2,50 +2,680 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<title>Phiếu gây mê hồi sức - Bản đồ sinh hiệu</title>
+<title>Phiếu gây mê hồi sức - MS: 05/BV2</title>
 <style>
-  body{font-family:"Times New Roman",serif;margin:0;background:#eee;color:#000}
-  #bar{background:#fff;padding:10px 14px;border-bottom:1px solid #ccc;font:13px sans-serif;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-  #bar label{display:flex;gap:4px;align-items:center}
-  #bar input[type=number],#bar input[type=time],#bar select{width:70px}
-  button{padding:6px 12px;cursor:pointer}
-  #main{display:flex;gap:12px;padding:12px;align-items:flex-start}
-  #editor{background:#fff;padding:8px;font:12px sans-serif;max-height:90vh;overflow:auto}
-  #editor input{width:46px}
-  #page{background:#fff;width:730px;padding:16px;box-shadow:0 0 6px #999}
-  #hdr{white-space:pre-wrap;font-size:12px;line-height:1.35;margin-bottom:6px}
-  h2{text-align:center;margin:6px 0;font-size:18px}
-  table.low{border-collapse:collapse;table-layout:fixed;width:710px;font-size:10px}
-  table.low td{border:1px solid #000;height:18px;text-align:center;overflow:hidden;padding:0}
-  table.low td.l{text-align:left;padding-left:3px}
-  #msg{font:12px sans-serif;color:#a00}
-  @media print{
-    @page{size:A4 portrait;margin:8mm}
-    body{background:#fff} #bar,#editor,#msg{display:none} #main{padding:0} #page{box-shadow:none;padding:0;width:auto}
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #e9ecef;
+    color: #000;
+    font-family: "Times New Roman", Times, serif;
+  }
+
+  /* ---- Toolbar (screen only) ---- */
+  #bar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: #fff;
+    padding: 8px 14px;
+    border-bottom: 1px solid #cbd5e1;
+    font: 12.5px/1.4 system-ui, -apple-system, Segoe UI, sans-serif;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 10px;
+    align-items: center;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, .06);
+  }
+  #bar label {
+    display: inline-flex;
+    gap: 4px;
+    align-items: center;
+    color: #1e293b;
+  }
+  #bar input[type="number"],
+  #bar input[type="time"],
+  #bar select {
+    padding: 3px 5px;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    font: inherit;
+    width: 72px;
+  }
+  #bar input[type="file"] {
+    font-size: 12px;
+    max-width: 190px;
+  }
+  .btn {
+    padding: 5px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    background: #f8fafc;
+    color: #0f172a;
+    font: 600 12px system-ui, sans-serif;
+    cursor: pointer;
+  }
+  .btn:hover { background: #e2e8f0; }
+  .btn-primary {
+    background: #008641;
+    border-color: #008641;
+    color: #fff;
+  }
+  .btn-primary:hover { background: #006c34; }
+  .btn-his {
+    background: #1d4ed8;
+    border-color: #1d4ed8;
+    color: #fff;
+  }
+  .btn-his:hover { background: #1e40af; }
+  .btn-pdf {
+    background: #c2410c;
+    border-color: #c2410c;
+    color: #fff;
+  }
+  .btn-pdf:hover { background: #9a3412; }
+  .btn-upload {
+    background: #0f766e;
+    border-color: #0f766e;
+    color: #fff;
+  }
+  .btn-upload:hover { background: #115e59; }
+  #msg {
+    font: 12px system-ui, sans-serif;
+    color: #b91c1c;
+    flex-basis: 100%;
+  }
+  #msg.ok { color: #15803d; font-weight: 600; }
+  #msg:empty { display: none; }
+
+  /* ---- Workspace layout ---- */
+  #main {
+    display: flex;
+    gap: 14px;
+    padding: 14px;
+    align-items: flex-start;
+    justify-content: center;
+  }
+  #editor {
+    background: #fff;
+    padding: 10px;
+    border-radius: 6px;
+    border: 1px solid #cbd5e1;
+    font: 12px system-ui, sans-serif;
+    width: 228px;
+    flex: 0 0 228px;
+    max-height: calc(100vh - 86px);
+    overflow: auto;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, .06);
+  }
+  #editor h3 {
+    margin: 0 0 6px;
+    font-size: 13px;
+    color: #0f172a;
+  }
+  #editor .hint {
+    font-size: 11px;
+    color: #475569;
+    margin: 0 0 8px;
+    line-height: 1.35;
+  }
+  #editor table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 8px;
+  }
+  #editor th, #editor td {
+    border: 1px solid #e2e8f0;
+    padding: 2px;
+    text-align: center;
+    font-size: 11.5px;
+  }
+  #editor th { background: #f1f5f9; font-weight: 600; }
+  #editor input {
+    width: 46px;
+    padding: 2px 3px;
+    border: 1px solid #cbd5e1;
+    border-radius: 3px;
+    text-align: center;
+    font-size: 11.5px;
+  }
+  #debugPanel {
+    display: none;
+    margin-top: 10px;
+    border-top: 1px solid #cbd5e1;
+    padding-top: 8px;
+  }
+  #debugPanel.open { display: block; }
+  #debugPanel pre {
+    white-space: pre-wrap;
+    word-break: break-word;
+    font: 10.5px/1.35 Consolas, monospace;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    padding: 6px;
+    max-height: 260px;
+    overflow: auto;
+    margin: 4px 0 0;
+  }
+
+  /* ---- A4 Sheet Container (194mm printable width = 733px @ 96dpi) ---- */
+  #page {
+    background: #fff;
+    width: 732px;
+    min-height: 1030px;
+    padding: 12px 14px 16px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, .18);
+    color: #000;
+    font-family: "Times New Roman", Times, serif;
+    font-size: 12px;
+    line-height: 1.24;
+  }
+
+  /* Editable inline field */
+  .ed {
+    outline: none;
+    min-width: 10px;
+    color: #000;
+  }
+  .ed:hover { background: rgba(59, 130, 246, .09); }
+  .ed:focus { background: rgba(59, 130, 246, .16); }
+
+  /* ---- Hospital Letterhead Banner (Benh Vien Mat Sai Gon Ngo Gia Tu) ---- */
+  .hosp-banner {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid #444;
+    margin-bottom: 4px;
+  }
+  .hosp-left {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    flex: 1;
+  }
+  .hosp-logo {
+    width: 68px;
+    flex: 0 0 68px;
+    text-align: center;
+    padding-top: 2px;
+  }
+  .hosp-logo svg {
+    display: block;
+    width: 68px;
+    height: auto;
+  }
+  .hosp-info {
+    font-size: 10.5px;
+    line-height: 1.25;
+  }
+  .hosp-name {
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.1px;
+  }
+  .hosp-hours {
+    font-style: italic;
+    font-size: 9.5px;
+    margin-top: 1px;
+    display: flex;
+    gap: 10px;
+  }
+  .hosp-right {
+    flex: 0 0 124px;
+    text-align: center;
+    font-size: 9.5px;
+    line-height: 1.25;
+  }
+  .qr-img {
+    width: 42px;
+    height: 42px;
+    object-fit: contain;
+    display: block;
+    margin: 0 auto 2px;
+  }
+  .qr-img.hidden { display: none; }
+
+  /* ---- Title & Patient Metadata (Exact 05/BV2 PDF wording) ---- */
+  .form-title {
+    text-align: center;
+    font-size: 15.5px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    margin: 1px 0 4px;
+  }
+  .hdr-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5px;
+    margin-bottom: 4px;
+    font-size: 11.5px;
+    line-height: 1.24;
+  }
+  .meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 10px;
+  }
+  .meta-row.cols-6 {
+    display: grid;
+    grid-template-columns: 1.15fr 1.65fr 0.95fr 0.85fr 0.9fr 0.7fr;
+    gap: 4px;
+    align-items: start;
+  }
+  .meta-row.cols-2-pt {
+    display: grid;
+    grid-template-columns: 2.35fr 0.85fr;
+    gap: 8px;
+    align-items: start;
+  }
+  .meta-row.cols-2-bs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .meta-item { display: inline; }
+  .ed-inline {
+    display: inline;
+    padding: 0 2px;
+  }
+  .ed-inline:empty {
+    display: inline-block;
+    min-width: 24px;
+  }
+  .ed-up { text-transform: uppercase; }
+
+  /* ---- Unified Main Sheet Table (16 cols, exact % match to SVG viewBox 642) ---- */
+  table.gmhs-sheet {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    border: 1px solid #000;
+    font-size: 11px;
+  }
+  table.gmhs-sheet td,
+  table.gmhs-sheet th {
+    border: 0.8px solid #000;
+    padding: 1.5px 3px;
+    vertical-align: middle;
+    overflow: hidden;
+  }
+  /* Colgroup: 9.2 + 14.1 = 23.3% (pre-op) | 11.4 + 12*4.4 = 64.2% (SVG 114+528=642) | 12.5% (notes/total) = 100.0% */
+  col.c-grp  { width: 9.2%; }
+  col.c-sub  { width: 14.1%; }
+  col.c-mid  { width: 11.4%; }
+  col.c-slot { width: 4.4%; }
+  col.c-end  { width: 12.5%; }
+
+  /* Top Chart Band */
+  td.preop-cell {
+    vertical-align: top !important;
+    padding: 2px 4px !important;
+    font-size: 10.5px;
+    line-height: 1.24;
+  }
+  .preop-line { margin-bottom: 2px; }
+  .preop-note {
+    display: block;
+    width: 100%;
+    min-height: 12px;
+    font-size: 10px;
+    line-height: 1.18;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  td.chart-cell {
+    padding: 0 !important;
+    vertical-align: top !important;
+    line-height: 0;
+  }
+  #chartSvg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  td.notes-cell {
+    vertical-align: top !important;
+    padding: 0 !important;
+    font-size: 10.5px;
+    line-height: 1.2;
+  }
+  .notes-hdr {
+    text-align: center;
+    padding: 2px 3px 3px;
+    border-bottom: 0.8px solid #000;
+    font-size: 10.5px;
+    line-height: 1.15;
+  }
+  .notes-body {
+    display: block;
+    padding: 3px 4px;
+    min-height: 180px;
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-size: 10.5px;
+    line-height: 1.2;
+  }
+
+  /* Lower data rows */
+  tr.data-row td { height: 15px; padding: 1px 2px; }
+  tr.marker-row td { height: 16px; }
+  td.lbl-c { text-align: center; font-size: 11.5px; }
+  td.lbl-l { text-align: left; padding-left: 4px !important; font-size: 11px; }
+  td.grp-cell {
+    text-align: left;
+    padding-left: 3px !important;
+    font-size: 10.5px;
+    line-height: 1.18;
+    vertical-align: middle;
+  }
+  td.resp-lbl {
+    font-size: 10.5px;
+    line-height: 1.15;
+    text-align: left;
+    padding: 2px 3px !important;
+  }
+  td.unit-l {
+    font-size: 10.5px;
+    text-align: left;
+    padding-left: 4px !important;
+  }
+  td.slot-cell {
+    text-align: center;
+    font-size: 9.5px;
+    padding: 0 1px !important;
+    line-height: 1.1;
+  }
+  td.slot-cell .ed {
+    display: block;
+    width: 100%;
+    min-height: 13px;
+    line-height: 1.15;
+    text-align: center;
+    word-break: break-word;
+  }
+  td.mark-cell {
+    text-align: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: #000;
+    padding: 0 !important;
+    line-height: 1;
+  }
+  .mark-x { font-family: Arial, sans-serif; font-size: 11px; font-weight: 700; }
+  .mark-o { font-size: 13.5px; font-weight: 700; }
+
+  td.total-hdr {
+    text-align: center;
+    font-size: 10.5px;
+    line-height: 1.15;
+  }
+
+  /* Drug & Fluid rows */
+  tr.item-row td { height: 16px; padding: 1px 2px; }
+  .item-name-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2px;
+  }
+  .row-del {
+    border: 0;
+    background: transparent;
+    color: #94a3b8;
+    cursor: pointer;
+    font-size: 12px;
+    padding: 0 2px;
+    line-height: 1;
+  }
+  .row-del:hover { color: #dc2626; }
+  td.item-total {
+    text-align: center;
+    font-size: 10.5px;
+  }
+
+  /* QUAN SAT & TONG THOI GIAN ME */
+  tr.obs-row td {
+    height: 30px;
+    vertical-align: top !important;
+    padding: 2px 4px !important;
+  }
+  .obs-body {
+    display: block;
+    min-height: 22px;
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-size: 10.5px;
+  }
+  .anes-time-hdr {
+    text-align: center;
+    font-size: 9.5px;
+    line-height: 1.12;
+  }
+  .anes-time-val {
+    display: block;
+    text-align: center;
+    margin-top: 2px;
+    font-size: 10px;
+    min-height: 12px;
+  }
+
+  /* Signature block (Page 3 of HIS PDF) */
+  .sig-block {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 7px;
+    padding-right: 26px;
+    page-break-inside: avoid;
+  }
+  .sig-box {
+    text-align: center;
+    min-width: 210px;
+  }
+  .sig-title {
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 30px;
+  }
+  .sig-name {
+    font-size: 12px;
+    font-weight: 700;
+    min-height: 15px;
+    display: inline-block;
+    min-width: 140px;
+  }
+
+  /* ---- Print Styles: 100% WYSIWYG A4 Portrait ---- */
+  @media print {
+    @page {
+      size: A4 portrait;
+      margin: 6mm 8mm;
+    }
+    html, body {
+      background: #fff !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    * {
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    #bar, #editor, #debugPanel, #msg, .no-print, .row-del {
+      display: none !important;
+    }
+    #main {
+      display: block !important;
+      padding: 0 !important;
+      margin: 0 !important;
+    }
+    #page {
+      width: 194mm !important;
+      max-width: 194mm !important;
+      min-height: 0 !important;
+      margin: 0 auto !important;
+      padding: 0 !important;
+      box-shadow: none !important;
+      border: none !important;
+    }
+    .ed:hover, .ed:focus { background: transparent !important; }
+    table.gmhs-sheet { page-break-inside: auto; }
+    tr { page-break-inside: avoid; }
+    .sig-block { page-break-inside: avoid; }
   }
 </style>
 </head>
 <body>
 <div id="bar">
-  <button id="print">In phiếu</button>
+  <button class="btn btn-upload" id="exportUploadHis" title="Tự động xuất PDF và đẩy vào mục Phiếu lâm sàng → Upload file trên HIS">Xuất PDF &amp; Upload vào HIS</button>
+  <label style="gap:4px" title="Tự bấm nút Tạo sau khi đính kèm PDF trên hộp thoại Upload File của HIS"><input type="checkbox" id="autoSubmitUpload" checked> Tự bấm "Tạo"</label>
+  <button class="btn btn-pdf" id="exportPdf" title="Xuất và tải file .pdf về máy">Xuất file PDF</button>
+  <button class="btn btn-primary" id="print">In phiếu (A4)</button>
+  <button class="btn btn-his" id="saveHis" title="Đẩy số liệu đã chỉnh sửa ngược về form HIS đang mở">Đẩy dữ liệu về HIS</button>
+  <label style="gap:4px" title="Tự bấm nút Lưu của HIS sau khi đẩy số liệu"><input type="checkbox" id="autoSaveHis"> Tự bấm Lưu</label>
+  <button class="btn" id="reloadHis" title="Đọc lại dữ liệu mới nhất từ phiếu HIS đang mở">Tải lại từ HIS</button>
   <label>Giờ bắt đầu <input type="time" id="start" value="08:00"></label>
-  <label>Bước (phút) <input type="number" id="step" value="10" min="1"></label>
+  <label>Bước (phút) <input type="number" id="step" value="10" min="1" max="60"></label>
   <label>Bắt đầu mê (x) <select id="mAnes"></select></label>
   <label>Bắt đầu mổ (⊙) <select id="mSurg"></select></label>
   <label>Kết thúc mổ (⊙) <select id="mSurgEnd"></select></label>
   <label>Kết thúc mê (x) <select id="mAnesEnd"></select></label>
+  <label style="gap:5px"><input type="checkbox" id="markOnTop"> Hiện x/⊙ trên đầu biểu đồ</label>
+  <button class="btn" id="addDrug">+ Thuốc</button>
+  <button class="btn" id="addFluid">+ Dịch truyền</button>
+  <button class="btn" id="loadDemo">Nạp dữ liệu mẫu</button>
+  <button class="btn" id="toggleDebug">Kiểm tra dữ liệu HIS</button>
   <label>Nhập PDF từ HIS <input type="file" id="pdf" accept="application/pdf"></label>
   <span id="msg"></span>
 </div>
+
 <div id="main">
-  <div id="editor"></div>
-  <div id="page">
-    <div id="hdr"></div>
-    <h2>BẢN ĐỒ SINH HIỆU (PHIẾU GÂY MÊ HỒI SỨC)</h2>
-    <svg id="chart" width="710" height="300"></svg>
-    <table class="low" id="low"></table>
-  </div>
+  <aside id="editor">
+    <h3>Số liệu sinh hiệu (12 mốc)</h3>
+    <p class="hint">Sửa trực tiếp Mx / Mn / Mạch ở bảng này để vẽ biểu đồ, hoặc bấm vào từng ô trên phiếu để chỉnh sửa nội dung trước khi in.</p>
+    <div id="vitalTableWrap"></div>
+    <div id="debugPanel">
+      <b>Dữ liệu thô đọc từ HIS</b>
+      <pre id="debugContent">(Chưa có dữ liệu HIS)</pre>
+    </div>
+  </aside>
+
+  <section id="page">
+    <!-- HOSPITAL LETTERHEAD (BỆNH VIỆN MẮT SÀI GÒN NGÔ GIA TỰ) -->
+    <div class="hosp-banner">
+      <div class="hosp-left">
+        <div class="hosp-logo" aria-label="Bệnh viện Mắt Sài Gòn">
+          <svg viewBox="0 0 110 86" xmlns="http://www.w3.org/2000/svg">
+            <!-- Green medical cross -->
+            <rect x="41" y="2" width="28" height="44" rx="2" fill="#008641"/>
+            <rect x="26" y="13" width="58" height="22" rx="2" fill="#008641"/>
+            <!-- White stylized eye inside cross -->
+            <path d="M33 24 C42 14, 68 14, 77 24 C68 34, 42 34, 33 24 Z" fill="none" stroke="#fff" stroke-width="2.6"/>
+            <circle cx="55" cy="24" r="7" fill="#fff"/>
+            <circle cx="55" cy="24" r="3.4" fill="#008641"/>
+            <!-- Divider & Brand text -->
+            <line x1="6" y1="50" x2="104" y2="50" stroke="#008641" stroke-width="1"/>
+            <text x="55" y="61" text-anchor="middle" font-family="Arial, sans-serif" font-size="9.5" font-weight="700" fill="#1e293b">BỆNH VIỆN MẮT</text>
+            <line x1="6" y1="64" x2="104" y2="64" stroke="#008641" stroke-width="1"/>
+            <text x="55" y="79" text-anchor="middle" font-family="Arial, sans-serif" font-size="14.5" font-weight="800" fill="#008641" letter-spacing="0.4">SÀI GÒN</text>
+          </svg>
+        </div>
+        <div class="hosp-info">
+          <div class="hosp-name ed" contenteditable="true" data-f="tenBV">BỆNH VIỆN MẮT SÀI GÒN NGÔ GIA TỰ</div>
+          <div class="ed" contenteditable="true" data-f="diaChiBV">355 - 365 Ngô Gia Tự, Phường Vườn Lài, TP.HCM</div>
+          <div class="ed" contenteditable="true" data-f="telBV">Tel: (028) 38300999 Hotline: 078 9980999</div>
+          <div class="ed" contenteditable="true" data-f="webBV">Website: www.matsaigonngogiatu.com</div>
+          <div class="hosp-hours">
+            <span>*Giờ khám bệnh:</span>
+            <div>
+              <div>Thứ 2 đến Thứ 7: &nbsp;7h30 - 16h30</div>
+              <div>Chủ nhật: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;7h30 - 12h00</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="hosp-right">
+        <img id="qrImg" class="qr-img hidden" alt="QR">
+        <div class="ed" contenteditable="true" data-f="maBN"></div>
+        <div>Mã phiếu: <span class="ed" contenteditable="true" data-f="maPhieu"></span></div>
+        <div>Số vào viện: <span class="ed" contenteditable="true" data-f="soVaoVienTop"></span></div>
+      </div>
+    </div>
+
+    <div class="form-title">PHIẾU GÂY MÊ HỒI SỨC</div>
+
+    <!-- PATIENT METADATA (EXACT 05/BV2 LAYOUT) -->
+    <div class="hdr-meta">
+      <div class="meta-row">
+        <span class="meta-item">Khoa:<span class="ed ed-inline" contenteditable="true" data-f="khoaHeader"></span></span>
+        <span class="meta-item">MS: <span class="ed ed-inline" contenteditable="true" data-f="ms">05/BV2</span></span>
+        <span class="meta-item">Số vào viện: <span class="ed ed-inline" contenteditable="true" data-f="soVaoVien"></span></span>
+      </div>
+      <div class="meta-row">
+        <span class="meta-item">Họ và tên người bệnh: <span class="ed ed-inline ed-up" contenteditable="true" data-f="hoTen"></span></span>
+      </div>
+      <div class="meta-row">
+        <span class="meta-item">Tuổi: <span class="ed ed-inline" contenteditable="true" data-f="tuoi"></span></span>
+        <span class="meta-item">Nam/Nữ: <span class="ed ed-inline" contenteditable="true" data-f="gioiTinh"></span></span>
+      </div>
+      <div class="meta-row cols-6">
+        <div>- Khoa: <span class="ed ed-inline" contenteditable="true" data-f="khoa"></span></div>
+        <div>Buồng: <span class="ed ed-inline" contenteditable="true" data-f="buong"></span></div>
+        <div>Giường: <span class="ed ed-inline" contenteditable="true" data-f="giuong"></span></div>
+        <div>Cân nặng: <span class="ed ed-inline" contenteditable="true" data-f="canNang"></span> kg</div>
+        <div>Chiều cao: <span class="ed ed-inline" contenteditable="true" data-f="chieuCao"></span> cm</div>
+        <div>Nhóm máu: <span class="ed ed-inline" contenteditable="true" data-f="nhomMau"></span></div>
+      </div>
+      <div class="meta-row">
+        <span class="meta-item">- Chẩn đoán: <span class="ed ed-inline" contenteditable="true" data-f="chanDoan"></span></span>
+      </div>
+      <div class="meta-row cols-2-pt">
+        <div>- Phương pháp phẫu thuật: <span class="ed ed-inline" contenteditable="true" data-f="ppPhauThuat"></span></div>
+        <div>Tư thế: <span class="ed ed-inline" contenteditable="true" data-f="tuThe"></span></div>
+      </div>
+      <div class="meta-row">
+        <span class="meta-item">- Phương pháp vô cảm: <span class="ed ed-inline" contenteditable="true" data-f="ppVoCam"></span></span>
+      </div>
+      <div class="meta-row cols-2-bs">
+        <div>- Bác sĩ phẫu thuật: <span class="ed ed-inline" contenteditable="true" data-f="bsPhauThuat"></span></div>
+        <div>Bác sĩ gây mê: <span class="ed ed-inline" contenteditable="true" data-f="bsGayMe"></span></div>
+      </div>
+      <div class="meta-row">
+        <span class="meta-item">- Ngày <span class="ed ed-inline" contenteditable="true" data-f="ngay" style="min-width:16px"></span> tháng <span class="ed ed-inline" contenteditable="true" data-f="thang" style="min-width:16px"></span> năm <span class="ed ed-inline" contenteditable="true" data-f="nam" style="min-width:30px"></span></span>
+        <span class="meta-item">Tiền mê: <span class="ed ed-inline" contenteditable="true" data-f="tienMe"></span></span>
+        <span class="meta-item">Tác dụng: <span class="ed ed-inline" contenteditable="true" data-f="tacDung"></span></span>
+      </div>
+    </div>
+
+    <!-- UNIFIED SHEET TABLE -->
+    <table class="gmhs-sheet" id="sheetTable">
+      <colgroup>
+        <col class="c-grp">
+        <col class="c-sub">
+        <col class="c-mid">
+        <col class="c-slot"><col class="c-slot"><col class="c-slot"><col class="c-slot">
+        <col class="c-slot"><col class="c-slot"><col class="c-slot"><col class="c-slot">
+        <col class="c-slot"><col class="c-slot"><col class="c-slot"><col class="c-slot">
+        <col class="c-end">
+      </colgroup>
+      <tbody id="sheetBody"></tbody>
+    </table>
+
+    <!-- SIGNATURE BLOCK -->
+    <div class="sig-block">
+      <div class="sig-box">
+        <div class="sig-title">BÁC SỸ GÂY MÊ HỒI SỨC</div>
+        <div class="ed sig-name" contenteditable="true" data-f="bacSyKy"></div>
+      </div>
+    </div>
+  </section>
 </div>
+
 <script src="viewer.js"></script>
 </body>
 </html>
